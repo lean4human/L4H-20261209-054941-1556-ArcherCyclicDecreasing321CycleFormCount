@@ -9,5 +9,37 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-054941-1556-ArcherCyclicDecreasing321CycleFormCount",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For positive integers $n,k$, let $A_n(\\delta_k;321)$ consist of the single cycles $\\pi$ on $\\{1,\\ldots,n\\}$ for which the one-line word $\\pi(1)\\cdots\\pi(n)$ avoids $\\delta_k=k(k-1)\\cdots 1$ and the standard cycle word\n$$\nC(\\pi)=(1,\\pi(1),\\ldots,\\pi^{n-1}(1))\n$$\navoids $321$. Determine $a_{n,k}=|A_n(\\delta_k;321)|$.\n\nProve the following exact enumeration. With $m=n-1$, it is\n$$\na_{n,k}=\n\\begin{cases}\n1 & n=1,\\ k=2,\\\\\n0 & k\\le 2,\\ (n,k)\\ne(1,2),\\\\\nS_{m,k} & 3\\le k\\le 5,\\\\\n\\dfrac{1}{m+1}\\binom{2m}{m} & k\\ge 6.\n\\end{cases}\n$$\nHere $S_{m,k}$ is the finite sum below. Take subsets $P,V\\subseteq\\{1,\\ldots,m\\}$ of equal size with increasing listings $p_1<\\cdots<p_s$ and $v_1<\\cdots<v_s$, satisfying $p_i<v_i$ for every $i$. Form $w_0,\\ldots,w_m$ by setting $w_0=0$, $w_{p_i}=v_i$, and filling the positions outside $P$ in increasing order with the values outside $V$ in increasing order. Let\n$$\nE_{P,V}=\\{(w_j,w_{j+1}):0\\le j\\le m\\},\\qquad w_{m+1}=0.\n$$\nFor $e\\in E_{P,V}$ put $D_1(e)=1$ and, for $r\\ge 1$, define\n$$\nD_{r+1}(x,y)=\\sum_{\\substack{(u,v)\\in E_{P,V}\\\\u<x,\\ v>y}}D_r(u,v).\n$$\nThen\n$$\nS_{m,k}=\\sum_{(P,V)}\\mathbf{1}\\!\\left[\\sum_{e\\in E_{P,V}}D_k(e)=0\\right],\n$$\nwhere the outer sum runs over the matched subset pairs just described and $\\mathbf{1}[\\cdot]$ is the indicator.",
+          "title": "Counting decreasing-pattern avoiders with a 321-avoiding standard cycle form",
+          "value": "The formula gives the exact counts for all n and k. A finite sum over matched subsets handles k = 3, 4, 5, and the Catalan number gives all counts once k ≥ 6."
+        },
+        "zh": {
+          "statement": "对正整数 $n,k$，令 $A_n(\\delta_k;321)$ 为 $\\{1,\\ldots,n\\}$ 上满足以下两个条件的单循环排列 $\\pi$ 的集合。其单行写法 $\\pi(1)\\cdots\\pi(n)$ 避免递减模式 $\\delta_k=k(k-1)\\cdots 1$，其标准循环写法\n$$\nC(\\pi)=(1,\\pi(1),\\ldots,\\pi^{n-1}(1))\n$$\n避免 $321$。求 $a_{n,k}=|A_n(\\delta_k;321)|$。\n\n证明下列精确计数式。令 $m=n-1$，则\n$$\na_{n,k}=\n\\begin{cases}\n1 & n=1,\\ k=2,\\\\\n0 & k\\le 2,\\ (n,k)\\ne(1,2),\\\\\nS_{m,k} & 3\\le k\\le 5,\\\\\n\\dfrac{1}{m+1}\\binom{2m}{m} & k\\ge 6.\n\\end{cases}\n$$\n其中 $S_{m,k}$ 由如下有限和给出。取 $\\{1,\\ldots,m\\}$ 的等势子集 $P,V$，分别按递增顺序写成 $p_1<\\cdots<p_s$ 和 $v_1<\\cdots<v_s$，要求每个 $i$ 都满足 $p_i<v_i$。构造 $w_0,\\ldots,w_m$，置 $w_0=0$、$w_{p_i}=v_i$，再把不在 $V$ 中的值按递增顺序填入不在 $P$ 中的位置。令\n$$\nE_{P,V}=\\{(w_j,w_{j+1}):0\\le j\\le m\\},\\qquad w_{m+1}=0.\n$$\n对 $e\\in E_{P,V}$ 置 $D_1(e)=1$。当 $r\\ge 1$ 时递推定义\n$$\nD_{r+1}(x,y)=\\sum_{\\substack{(u,v)\\in E_{P,V}\\\\u<x,\\ v>y}}D_r(u,v).\n$$\n于是\n$$\nS_{m,k}=\\sum_{(P,V)}\\mathbf{1}\\!\\left[\\sum_{e\\in E_{P,V}}D_k(e)=0\\right],\n$$\n外层求和遍历上述所有配对的子集，$\\mathbf{1}[\\cdot]$ 为指示函数。",
+          "title": "标准循环写法避免 321 的单循环排列中避免递减模式的计数",
+          "value": "该等式给出每个 n 和 k 下的精确计数。k=3、4、5 时可用配对子集的有限和计算，k≥6 时计数恒为相应的 Catalan 数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Kassie Archer",
+          "Ethan Borsh",
+          "Jensen Bridges",
+          "Christina Graves",
+          "Millie Jeske"
+        ],
+        "locator": "Section 4, p. 15, first open question, “with the exception of τ = 321, which remains an open question.” Section 2, p. 2, specifies the single standard cycle word beginning with 1.",
+        "path": "README.md",
+        "prior_credit": "Archer, Borsh, Bridges, Graves, and Jeske posed the general enumeration in 2024. The matched-subset sum and the Catalan cutoff at k ≥ 6 are the formulation used for this Lean target. The Catalan count for unrestricted 321-avoiding tails comes from the classical single-pattern enumeration of Simion and Schmidt.\n\nArcher、Borsh、Bridges、Graves 与 Jeske 于 2024 年提出一般计数问题。配对子集有限和及 k≥6 时的 Catalan 公式是本站 Lean 目标采用的表述。仅限制后缀避免 321 时的 Catalan 计数来自 Simion 与 Schmidt 的经典单模式枚举。",
+        "revision": "4e85f2de6740e76d2e75bbe3c956c6b18092e948",
+        "sha256": "d83e7edd37dbc4d1f2428b1fef2d5a48b5894e76eda0ae0f44ecd2e20d64dad9"
+      },
+      "state": "preparing",
+      "target_digest": "2f2bc2876d2af375e59611e5fcd1be95dac260d210e92fbcd048c64cbd1d1b96"
+    }
+  }
 }
