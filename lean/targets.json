@@ -24,6 +24,30 @@
           "value": "该等式给出每个 n 和 k 下的精确计数。k=3、4、5 时可用配对子集的有限和计算，k≥6 时计数恒为相应的 Catalan 数。"
         }
       },
+      "review": {
+        "boundary_cases": "At n = 1 the orbit is the singleton and its only successor edge is (0,0). At k = 1 every one-line word contains the pattern. At k = 2 only the singleton identity qualifies. The sum and Catalan branches match the singleton count when k is at least 3.",
+        "correspondence": {
+          "conclusion": "The target gives the full cardinality for every positive n and k, with small cases, an explicit matched-subset sum for 3 through 5, and the Catalan expression at k at least 6.",
+          "correspondence": "Subtracting one from every rooted cycle label preserves order. The tail is encoded by its excedance positions and values. The corresponding successor edge chains detect the one-line restriction, and their lengths are bounded above by five.",
+          "definitions": "Each permutation is the image list on labels 1 through n. Its n iterates from 1 enumerate the same labels exactly when it is a single cycle. Decreasing subsequences of lengths k and 3 encode the two classical avoidance conditions.",
+          "hypotheses": "All natural n and k at least one are admitted. The two permutation checks and two pattern exclusions are membership conditions for the counted set.",
+          "reviewer": "site-review-cqr0sIn2eARe8huoUBf3KJbBMkO4bJXhjhbY51YeGg0",
+          "scope": "The 321 condition concerns the standard cycle in Section 2. The 1432 problem and the three 1324 sequence conjectures in Section 4 concern all rotations under their own pattern conditions.",
+          "source_statement": "In arXiv:2408.15000v1, p. 15, the first paragraph of Section 4 asks for the remaining Section 2 enumeration with cycle pattern 321. Sections 1 and 2 define the one-line form and the standard cycle rooted at 1."
+        },
+        "dependencies": "The frozen proposition uses the pinned Mathlib libraries for list operations, finite sets, iteration, cardinality and binomial coefficients. The checked TrureTuring Tetranacci and Padovan declarations concern separate rotations and pattern pairs.",
+        "domains": "Both parameters and all list entries are natural numbers. The paper uses labels 1 through n, and the subset-sum encoding shifts cycle labels to 0 through n−1.",
+        "evidence": {
+          "audit_sha256": "eb10a79c84c6e0db6ed3926f368777e9cff2b5db7b3c34817945e42917ce27f1",
+          "owner_pull_request": 1,
+          "proposal_sha256": "43d29e5abb09205c75d4324218c5698ccac9c28a6c226add5846cf0556488b94"
+        },
+        "nonvacuity": "The ascending rooted cycle yields the one-line list 2, 3, …, n, 1 for n greater than one, and it satisfies both restrictions for all k at least 3. The singleton witnesses the case n = 1, k = 2.",
+        "preparer": "site-publication-4e85f2de6740e76d2e75bbe3c956c6b18092e948",
+        "reviewer": "site-review-cqr0sIn2eARe8huoUBf3KJbBMkO4bJXhjhbY51YeGg0",
+        "source_sha256": "d83e7edd37dbc4d1f2428b1fef2d5a48b5894e76eda0ae0f44ecd2e20d64dad9",
+        "target_digest": "2f2bc2876d2af375e59611e5fcd1be95dac260d210e92fbcd048c64cbd1d1b96"
+      },
       "source": {
         "authors": [
           "Kassie Archer",
@@ -38,7 +62,7 @@
         "revision": "4e85f2de6740e76d2e75bbe3c956c6b18092e948",
         "sha256": "d83e7edd37dbc4d1f2428b1fef2d5a48b5894e76eda0ae0f44ecd2e20d64dad9"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "2f2bc2876d2af375e59611e5fcd1be95dac260d210e92fbcd048c64cbd1d1b96"
     }
   }
