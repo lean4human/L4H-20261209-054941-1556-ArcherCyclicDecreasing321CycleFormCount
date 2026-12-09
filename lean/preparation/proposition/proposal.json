@@ -1,0 +1,115 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For positive integers $n,k$, let $A_n(\\delta_k;321)$ consist of the single cycles $\\pi$ on $\\{1,\\ldots,n\\}$ for which the one-line word $\\pi(1)\\cdots\\pi(n)$ avoids $\\delta_k=k(k-1)\\cdots 1$ and the standard cycle word\n$$\nC(\\pi)=(1,\\pi(1),\\ldots,\\pi^{n-1}(1))\n$$\navoids $321$. Determine $a_{n,k}=|A_n(\\delta_k;321)|$.",
+      "id": "positive-domain-and-standard-cycle",
+      "lean_fragment": "def ArcherCycle321.standardCycle (p : List ℕ) : List ℕ :=\n  (List.range p.length).map fun i => (fun x : ℕ => p.getD (x - 1) 0)^[i] 1\n\n/-- Single cycles avoiding the two patterns in the specified representations. -/\ndef ArcherCycle321.avoiders (n k : ℕ) : Set (List ℕ) :=\n  {p | p.Perm (List.range' 1 n) ∧ (standardCycle p).Perm (List.range' 1 n) ∧\n    ¬ containsDecreasing k p ∧ ¬ containsDecreasing 3 (standardCycle p)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A pattern occurrence uses a subsequence in strictly increasing positions with the stated relative order. The cycle starts at $1$ and follows $\\pi$ until every label has appeared once.",
+      "id": "classical-decreasing-subsequences",
+      "lean_fragment": "def ArcherCycle321.containsDecreasing (k : ℕ) (word : List ℕ) : Prop :=\n  ∃ entries : List ℕ, entries.Sublist word ∧ entries.length = k ∧\n    entries.Pairwise (fun a b => b < a)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1 & n=1,\\ k=2,\\\\\n0 & k\\le 2,\\ (n,k)\\ne(1,2),\\\\",
+      "id": "small-pattern-sizes",
+      "lean_fragment": "∀ n k : ℕ, 1 ≤ n → 1 ≤ k →\n    let m := n - 1\n    (ArcherCycle321.avoiders n k).ncard =\n      if k ≤ 2 then\n        if n = 1 ∧ k = 2 then 1 else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take subsets $P,V\\subseteq\\{1,\\ldots,m\\}$ of equal size with increasing listings $p_1<\\cdots<p_s$ and $v_1<\\cdots<v_s$, satisfying $p_i<v_i$ for every $i$. Form $w_0,\\ldots,w_m$ by setting $w_0=0$, $w_{p_i}=v_i$, and filling the positions outside $P$ in increasing order with the values outside $V$ in increasing order.",
+      "id": "matched-excedance-subsets",
+      "lean_fragment": "def ArcherCycle321.edges (m : ℕ) (positions values : Finset ℕ) : List (ℕ × ℕ) :=\n  let upper := values.sort\n  let lower := (Finset.Icc 1 m \\ values).sort\n  let tail := (List.range' 1 m).map fun i =>\n    let preceding := (positions.filter fun j => j < i).card\n    if i ∈ positions then upper.getD preceding 0\n    else lower.getD (i - 1 - preceding) 0\n  (0 :: tail).zip (tail ++ [0])",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "E_{P,V}=\\{(w_j,w_{j+1}):0\\le j\\le m\\},\\qquad w_{m+1}=0.\n$$\nFor $e\\in E_{P,V}$ put $D_1(e)=1$ and, for $r\\ge 1$, define\n$$\nD_{r+1}(x,y)=\\sum_{\\substack{(u,v)\\in E_{P,V}\\\\u<x,\\ v>y}}D_r(u,v).",
+      "id": "successor-edges-and-recurrence",
+      "lean_fragment": "(0 :: tail).zip (tail ++ [0])\n\n/-- At each edge, count chains of `r + 1` edges ending there, with sources\n    increasing and destinations decreasing along the chain. -/\ndef ArcherCycle321.chainCounts (arrows : List (ℕ × ℕ)) : ℕ → List ℕ\n  | 0 => List.replicate arrows.length 1\n  | r + 1 =>\n    let previous := arrows.zip (chainCounts arrows r)\n    arrows.map fun e =>\n      (previous.map fun (f, count) =>\n        if f.1 < e.1 ∧ e.2 < f.2 then count else 0).sum",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "S_{m,k}=\\sum_{(P,V)}\\mathbf{1}\\!\\left[\\sum_{e\\in E_{P,V}}D_k(e)=0\\right],\n$$\nwhere the outer sum runs over the matched subset pairs just described and $\\mathbf{1}[\\cdot]$ is the indicator.",
+      "id": "finite-sum",
+      "lean_fragment": "def ArcherCycle321.subsetSum (m k : ℕ) : ℕ :=\n  let labels := Finset.Icc 1 m\n  ∑ positions ∈ labels.powerset,\n    ∑ values ∈ labels.powersetCard positions.card,\n      if (positions.sort.zip values.sort).all (fun pair => decide (pair.1 < pair.2)) then\n        if (chainCounts (edges m positions values) (k - 1)).sum = 0 then 1 else 0\n      else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\dfrac{1}{m+1}\\binom{2m}{m} & k\\ge 6.",
+      "id": "catalan-saturation",
+      "lean_fragment": "else if 6 ≤ k then Nat.choose (2 * m) m / (m + 1)\n      else ArcherCycle321.subsetSum m k",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-4e85f2de6740e76d2e75bbe3c956c6b18092e948",
+  "reading": {
+    "en": {
+      "contribution": "The registered target proposes a piecewise exact count for all positive lengths and pattern sizes. Its sum for k = 3, 4, 5 ranges over matched excedance positions and values, and its Catalan branch begins at k = 6.",
+      "credit": "Kassie Archer, Ethan Borsh, Jensen Bridges, Christina Graves, and Millie Jeske posed the enumeration in arXiv:2408.15000v1, Section 4, p. 15. The matched-subset and edge-chain presentation belongs to the registered target. The unrestricted single-pattern Catalan enumeration is classical and is credited to Simion and Schmidt.",
+      "motivation": "Section 2 of the fixed 2024 preprint leaves the 321 case of the standard-cycle enumeration open. The root label 1 makes cycle avoidance equivalent to avoidance in the tail, and the one-line constraint is expressed by its successor edges.",
+      "statement": "For positive integers $n,k$, let $A_n(\\delta_k;321)$ consist of the single cycles $\\pi$ on $\\{1,\\ldots,n\\}$ for which the one-line word $\\pi(1)\\cdots\\pi(n)$ avoids $\\delta_k=k(k-1)\\cdots 1$ and the standard cycle word\n$$\nC(\\pi)=(1,\\pi(1),\\ldots,\\pi^{n-1}(1))\n$$\navoids $321$. Determine $a_{n,k}=|A_n(\\delta_k;321)|$.\n\nProve the following exact enumeration. With $m=n-1$, it is\n$$\na_{n,k}=\n\\begin{cases}\n1 & n=1,\\ k=2,\\\\\n0 & k\\le 2,\\ (n,k)\\ne(1,2),\\\\\nS_{m,k} & 3\\le k\\le 5,\\\\\n\\dfrac{1}{m+1}\\binom{2m}{m} & k\\ge 6.\n\\end{cases}\n$$\nHere $S_{m,k}$ is the finite sum below. Take subsets $P,V\\subseteq\\{1,\\ldots,m\\}$ of equal size with increasing listings $p_1<\\cdots<p_s$ and $v_1<\\cdots<v_s$, satisfying $p_i<v_i$ for every $i$. Form $w_0,\\ldots,w_m$ by setting $w_0=0$, $w_{p_i}=v_i$, and filling the positions outside $P$ in increasing order with the values outside $V$ in increasing order. Let\n$$\nE_{P,V}=\\{(w_j,w_{j+1}):0\\le j\\le m\\},\\qquad w_{m+1}=0.\n$$\nFor $e\\in E_{P,V}$ put $D_1(e)=1$ and, for $r\\ge 1$, define\n$$\nD_{r+1}(x,y)=\\sum_{\\substack{(u,v)\\in E_{P,V}\\\\u<x,\\ v>y}}D_r(u,v).\n$$\nThen\n$$\nS_{m,k}=\\sum_{(P,V)}\\mathbf{1}\\!\\left[\\sum_{e\\in E_{P,V}}D_k(e)=0\\right],\n$$\nwhere the outer sum runs over the matched subset pairs just described and $\\mathbf{1}[\\cdot]$ is the indicator.",
+      "title": "Counting decreasing-pattern avoiders with a 321-avoiding standard cycle form"
+    },
+    "zh": {
+      "contribution": "登记目标给出覆盖所有正整数 n 和 k 的分段计数式。k 为 3、4、5 时对超越位置和值的配对子集求和，k 从 6 起取相应的 Catalan 数。",
+      "credit": "Kassie Archer、Ethan Borsh、Jensen Bridges、Christina Graves 和 Millie Jeske 在 arXiv:2408.15000v1 第 4 节第 15 页提出计数问题。配对子集和边链递推是本站登记的计数表述。单模式回避的经典 Catalan 计数归功于 Simion 与 Schmidt。",
+      "motivation": "固定预印本第 2 节留下标准循环写法避免 321 时的计数问题。起点 1 是最小标签，因此标准循环的限制可转到后缀，单行写法的限制则对应循环的后继边。",
+      "statement": "对正整数 $n,k$，令 $A_n(\\delta_k;321)$ 为 $\\{1,\\ldots,n\\}$ 上满足以下两个条件的单循环排列 $\\pi$ 的集合。其单行写法 $\\pi(1)\\cdots\\pi(n)$ 避免递减模式 $\\delta_k=k(k-1)\\cdots 1$，其标准循环写法\n$$\nC(\\pi)=(1,\\pi(1),\\ldots,\\pi^{n-1}(1))\n$$\n避免 $321$。求 $a_{n,k}=|A_n(\\delta_k;321)|$。\n\n证明下列精确计数式。令 $m=n-1$，则\n$$\na_{n,k}=\n\\begin{cases}\n1 & n=1,\\ k=2,\\\\\n0 & k\\le 2,\\ (n,k)\\ne(1,2),\\\\\nS_{m,k} & 3\\le k\\le 5,\\\\\n\\dfrac{1}{m+1}\\binom{2m}{m} & k\\ge 6.\n\\end{cases}\n$$\n其中 $S_{m,k}$ 由如下有限和给出。取 $\\{1,\\ldots,m\\}$ 的等势子集 $P,V$，分别按递增顺序写成 $p_1<\\cdots<p_s$ 和 $v_1<\\cdots<v_s$，要求每个 $i$ 都满足 $p_i<v_i$。构造 $w_0,\\ldots,w_m$，置 $w_0=0$、$w_{p_i}=v_i$，再把不在 $V$ 中的值按递增顺序填入不在 $P$ 中的位置。令\n$$\nE_{P,V}=\\{(w_j,w_{j+1}):0\\le j\\le m\\},\\qquad w_{m+1}=0.\n$$\n对 $e\\in E_{P,V}$ 置 $D_1(e)=1$。当 $r\\ge 1$ 时递推定义\n$$\nD_{r+1}(x,y)=\\sum_{\\substack{(u,v)\\in E_{P,V}\\\\u<x,\\ v>y}}D_r(u,v).\n$$\n于是\n$$\nS_{m,k}=\\sum_{(P,V)}\\mathbf{1}\\!\\left[\\sum_{e\\in E_{P,V}}D_k(e)=0\\right],\n$$\n外层求和遍历上述所有配对的子集，$\\mathbf{1}[\\cdot]$ 为指示函数。",
+      "title": "标准循环写法避免 321 的单循环排列中避免递减模式的计数"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-054941-1556-ArcherCyclicDecreasing321CycleFormCount",
+  "review_scope": {
+    "boundary_cases": "At n = 1 the orbit is the singleton and its only successor edge is (0,0). At k = 1 every one-line word contains the pattern. At k = 2 only the singleton identity qualifies. The sum and Catalan branches match the singleton count when k is at least 3.",
+    "correspondence": {
+      "conclusion": "The target gives the full cardinality for every positive n and k, with small cases, an explicit matched-subset sum for 3 through 5, and the Catalan expression at k at least 6.",
+      "correspondence": "Subtracting one from every rooted cycle label preserves order. The tail is encoded by its excedance positions and values. The corresponding successor edge chains detect the one-line restriction, and their lengths are bounded above by five.",
+      "definitions": "Each permutation is the image list on labels 1 through n. Its n iterates from 1 enumerate the same labels exactly when it is a single cycle. Decreasing subsequences of lengths k and 3 encode the two classical avoidance conditions.",
+      "hypotheses": "All natural n and k at least one are admitted. The two permutation checks and two pattern exclusions are membership conditions for the counted set.",
+      "reviewer": "site-review-cqr0sIn2eARe8huoUBf3KJbBMkO4bJXhjhbY51YeGg0",
+      "scope": "The 321 condition concerns the standard cycle in Section 2. The 1432 problem and the three 1324 sequence conjectures in Section 4 concern all rotations under their own pattern conditions.",
+      "source_statement": "In arXiv:2408.15000v1, p. 15, the first paragraph of Section 4 asks for the remaining Section 2 enumeration with cycle pattern 321. Sections 1 and 2 define the one-line form and the standard cycle rooted at 1."
+    },
+    "dependencies": "The frozen proposition uses the pinned Mathlib libraries for list operations, finite sets, iteration, cardinality and binomial coefficients. The checked TrureTuring Tetranacci and Padovan declarations concern separate rotations and pattern pairs.",
+    "domains": "Both parameters and all list entries are natural numbers. The paper uses labels 1 through n, and the subset-sum encoding shifts cycle labels to 0 through n−1.",
+    "nonvacuity": "The ascending rooted cycle yields the one-line list 2, 3, …, n, 1 for n greater than one, and it satisfies both restrictions for all k at least 3. The singleton witnesses the case n = 1, k = 2.",
+    "preparer": "site-publication-4e85f2de6740e76d2e75bbe3c956c6b18092e948",
+    "reviewer": "site-review-cqr0sIn2eARe8huoUBf3KJbBMkO4bJXhjhbY51YeGg0",
+    "source_sha256": "d83e7edd37dbc4d1f2428b1fef2d5a48b5894e76eda0ae0f44ecd2e20d64dad9",
+    "target_digest": "2f2bc2876d2af375e59611e5fcd1be95dac260d210e92fbcd048c64cbd1d1b96"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Kassie Archer",
+      "Ethan Borsh",
+      "Jensen Bridges",
+      "Christina Graves",
+      "Millie Jeske"
+    ],
+    "locator": "Section 4, p. 15, first open question, “with the exception of τ = 321, which remains an open question.” Section 2, p. 2, specifies the single standard cycle word beginning with 1.",
+    "path": "README.md",
+    "prior_credit": "Archer, Borsh, Bridges, Graves, and Jeske posed the general enumeration in 2024. The matched-subset sum and the Catalan cutoff at k ≥ 6 are the formulation used for this Lean target. The Catalan count for unrestricted 321-avoiding tails comes from the classical single-pattern enumeration of Simion and Schmidt.\n\nArcher、Borsh、Bridges、Graves 与 Jeske 于 2024 年提出一般计数问题。配对子集有限和及 k≥6 时的 Catalan 公式是本站 Lean 目标采用的表述。仅限制后缀避免 321 时的 Catalan 计数来自 Simion 与 Schmidt 的经典单模式枚举。",
+    "revision": "4e85f2de6740e76d2e75bbe3c956c6b18092e948",
+    "sha256": "d83e7edd37dbc4d1f2428b1fef2d5a48b5894e76eda0ae0f44ecd2e20d64dad9"
+  },
+  "source_digest": "d83e7edd37dbc4d1f2428b1fef2d5a48b5894e76eda0ae0f44ecd2e20d64dad9",
+  "sources": {
+    "README.md": {
+      "sha256": "d83e7edd37dbc4d1f2428b1fef2d5a48b5894e76eda0ae0f44ecd2e20d64dad9"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.BigOperators.Group.Finset.Basic\nimport Mathlib.Data.Finset.Powerset\nimport Mathlib.Data.Finset.Sort\nimport Mathlib.Data.List.GetD\nimport Mathlib.Data.Nat.Choose.Basic\nimport Mathlib.Data.Set.Card\nimport Mathlib.Logic.Function.Iterate\nimport Mathlib.Order.Interval.Finset.Nat\n\nopen scoped BigOperators\n\n/-- Occurrence of the decreasing pattern of length `k) as a subsequence. -/\ndef ArcherCycle321.containsDecreasing (k : ℕ) (word : List ℕ) : Prop :=\n  ∃ entries : List ℕ, entries.Sublist word ∧ entries.length = k ∧\n    entries.Pairwise (fun a b => b < a)\n\n/-- For a one-line list of images, read the orbit starting at 1. -/\ndef ArcherCycle321.standardCycle (p : List ℕ) : List ℕ :=\n  (List.range p.length).map fun i => (fun x : ℕ => p.getD (x - 1) 0)^[i] 1\n\n/-- Single cycles avoiding the two patterns in the specified representations. -/\ndef ArcherCycle321.avoiders (n k : ℕ) : Set (List ℕ) :=\n  {p | p.Perm (List.range' 1 n) ∧ (standardCycle p).Perm (List.range' 1 n) ∧\n    ¬ containsDecreasing k p ∧ ¬ containsDecreasing 3 (standardCycle p)}\n\n/-- Successor edges constructed from matched excedance positions and values.\n    The tail is numbered from 1 through `m`, with 0 reserved for the root. -/\ndef ArcherCycle321.edges (m : ℕ) (positions values : Finset ℕ) : List (ℕ × ℕ) :=\n  let upper := values.sort\n  let lower := (Finset.Icc 1 m \\ values).sort\n  let tail := (List.range' 1 m).map fun i =>\n    let preceding := (positions.filter fun j => j < i).card\n    if i ∈ positions then upper.getD preceding 0\n    else lower.getD (i - 1 - preceding) 0\n  (0 :: tail).zip (tail ++ [0])\n\n/-- At each edge, count chains of `r + 1` edges ending there, with sources\n    increasing and destinations decreasing along the chain. -/\ndef ArcherCycle321.chainCounts (arrows : List (ℕ × ℕ)) : ℕ → List ℕ\n  | 0 => List.replicate arrows.length 1\n  | r + 1 =>\n    let previous := arrows.zip (chainCounts arrows r)\n    arrows.map fun e =>\n      (previous.map fun (f, count) =>\n        if f.1 < e.1 ∧ e.2 < f.2 then count else 0).sum\n\n/-- Sum over pairs of equally sized subsets with strictly ordered matched entries. -/\ndef ArcherCycle321.subsetSum (m k : ℕ) : ℕ :=\n  let labels := Finset.Icc 1 m\n  ∑ positions ∈ labels.powerset,\n    ∑ values ∈ labels.powersetCard positions.card,\n      if (positions.sort.zip values.sort).all (fun pair => decide (pair.1 < pair.2)) then\n        if (chainCounts (edges m positions values) (k - 1)).sum = 0 then 1 else 0\n      else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, 1 ≤ n → 1 ≤ k →\n    let m := n - 1\n    (ArcherCycle321.avoiders n k).ncard =\n      if k ≤ 2 then\n        if n = 1 ∧ k = 2 then 1 else 0\n      else if 6 ≤ k then Nat.choose (2 * m) m / (m + 1)\n      else ArcherCycle321.subsetSum m k\n",
+    "state": "preparing",
+    "target_digest": "2f2bc2876d2af375e59611e5fcd1be95dac260d210e92fbcd048c64cbd1d1b96"
+  },
+  "target_id": "proposition"
+}

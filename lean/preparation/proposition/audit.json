@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "For n = 1 the image list and orbit are both [1]. This implements the paper's positive-size convention and the frozen manuscript explicitly includes the singleton identity.",
+      "clause": "positive-domain-and-standard-cycle",
+      "conclusion": "The orbit permutation condition holds exactly when the orbit of 1 visits every label before repeating, so the first two membership conjuncts count one-line representatives of the paper's single cycles.",
+      "definitions": "Section 1 calls a permutation a single n-cycle when one orbit covers all labels. Iterates starting at 1 produce exactly the word C(π) used there.",
+      "dependencies": "List permutation and natural-number iteration express the source definitions directly. Because each iterate remains in [n], the default value of getD cannot participate.",
+      "hypotheses": "The condition p.Perm (List.range' 1 n) fixes the image-list length and its distinct labels. Orbit entries on that domain stay at positive labels and always index within the list.",
+      "nonvacuity": "For n = 3, the one-line list [3,1,2] has standard cycle [1,3,2], which qualifies at k = 3. Its rotation [3,2,1] exhibits the distinction between Sections 2 and 3.",
+      "quantifiers": "Section 4 refers back to Section 2 for every positive length n and decreasing-pattern size k. The final Lean quantifier imposes precisely these two positivity conditions.",
+      "scope_and_credit": "Archer, Borsh, Bridges, Graves, and Jeske pose this standard-cycle enumeration in Section 4, p. 15. Section 2, p. 2, explicitly starts the cycle at label 1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A word shorter than k admits no sublist of length k. Every nonempty word has a length-one occurrence, and a length-two occurrence is exactly an inversion.",
+      "clause": "classical-decreasing-subsequences",
+      "conclusion": "Negation of this predicate on p excludes the one-line pattern, and negation on standardCycle p excludes 321 from the word considered in Section 2.",
+      "definitions": "List.Sublist preserves the selected order of positions. Pairwise with b < a says an earlier entry a exceeds each later entry b, exactly the relative order of δ_k.",
+      "dependencies": "List.Sublist and List.Pairwise suffice for classical decreasing occurrences. No generalized pattern encoding or prior theorem is needed for these tests.",
+      "hypotheses": "The only word premises are those in the source: the labels form a permutation and the orbit has length n. The sublist predicate allows gaps between indices.",
+      "nonvacuity": "The standard cycle [1,4,3,2] has the subsequence [4,3,2]. By contrast, [1,3,2] and its one-line word [3,1,2] pass both length-three tests.",
+      "quantifiers": "The pattern condition is an existential over length-k sublists in the one-line word, with the same predicate at length 3 in the standard cycle word.",
+      "scope_and_credit": "The classical relative-order convention is stated in Section 1, p. 1. The length-k and length-three restrictions are those asked for by the five authors in Section 4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The nested condition n = 1 and k = 2 records the unique singleton case. The separate positivity hypotheses keep zero sizes out of the target.",
+      "clause": "small-pattern-sizes",
+      "conclusion": "For k = 1 the avoider set is empty. For k = 2 the increasing image list is the identity, which is one cycle exactly when n = 1.",
+      "definitions": "A length-one pattern consists of one entry. A length-two decreasing pattern is an inversion between two positions of the word.",
+      "dependencies": "These are elementary consequences of the source's subsequence and single-cycle definitions. Set.ncard counts the relevant finite set of image lists.",
+      "hypotheses": "Each one-line word is a permutation of the full interval [1,n]. An inversion-free word of those labels is forced to be the increasing image list.",
+      "nonvacuity": "The permutation [1] witnesses the count one. At n = 2 the unique two-cycle has image list [2,1] and so witnesses why the inversion-free case has zero count.",
+      "quantifiers": "The first branch runs after the global positivity conditions and therefore ranges over exactly k = 1 and k = 2, at every positive n.",
+      "scope_and_credit": "This branch extends the paper's Section 1 conventions across the small positive sizes in the full enumeration requested by Section 4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For m = 0 both subsets are empty and the tail is empty. For any m the equal sizes ensure each indexing operation in a selected or complementary list is in bounds.",
+      "clause": "matched-excedance-subsets",
+      "conclusion": "The two fills are increasing on their respective positions, so their union avoids 321. Recovering the excedance positions and their image values gives an inverse to the fill.",
+      "definitions": "In a 321-avoiding tail, excedance entries increase because an inversion ending at position j with value above j leaves a smaller value after j. An inversion among non-excedance entries instead forces a larger preceding value by counting available smaller labels.",
+      "dependencies": "Finset.sort and the count of earlier selected positions implement the rank within the selected list. Subtracting that count from i−1 gives the rank within its complement.",
+      "hypotheses": "Matched inequalities p_i < v_i imply that each initial interval contains at least as many selected positions as selected values. The complementary order matching consequently fills each remaining position with a value at most that position.",
+      "nonvacuity": "Empty selected subsets give the increasing tail at any m. At m = 2 the pair ({1},{2}) gives the other tail [2,1], so the encoding includes nontrivial permutations.",
+      "quantifiers": "For each m = n−1, both finite sets lie in [1,m], have the same size, and are compared entry by entry in their increasing orders.",
+      "scope_and_credit": "The encoding applies the paper's standard-cycle 321 constraint after deleting its minimum first label. The matched-subset construction is part of the registered formula.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At m = 0 the zip contains precisely (0,0). It contributes one chain of length one and zero chains of every longer length.",
+      "clause": "successor-edges-and-recurrence",
+      "conclusion": "Induction on chain length gives D_r at each edge. The Lean list index r−1 corresponds to mathematical length r, and zip aligns the previous counts with the same edges.",
+      "definitions": "Each edge (x,y) maps its shifted source to its shifted successor value. Ordering the edges by source reconstructs the one-line image list with all labels decreased by one.",
+      "dependencies": "List.zip implements successor edges and maintains the common indexing of edges and chain counts. Natural-number addition counts every allowed predecessor extension.",
+      "hypotheses": "Distinct sources make these edges a set even though Lean stores them as a list. The predecessor condition u < x and v > y permits exactly the extension of each decreasing chain by the current edge.",
+      "nonvacuity": "The decreasing image list [2,1] at n = 2 corresponds after shifting to edges (0,1) and (1,0), which give one chain of length two.",
+      "quantifiers": "For every eligible matched pair the edge list includes one edge for each of the m+1 labels. The recurrence operates on each edge and each positive chain length.",
+      "scope_and_credit": "The recurrence reexpresses the paper's one-line decreasing-subsequence condition using the orbit successors. It is an explicit computation introduced for the target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For n = 1, the unique empty pair has one edge and no chain of length k at least 3. The finite sum therefore produces one for all three values of k in this branch.",
+      "clause": "finite-sum",
+      "conclusion": "By the inverse excedance construction each standard-cycle 321 avoider corresponds to one pair. The indicator filters exactly for the remaining one-line restriction and hence gives the requested cardinality.",
+      "definitions": "The zipped sorted lists check the matched inequalities. The branch at zero total chain count is the integer-valued indicator of avoiding δ_k in the image list.",
+      "dependencies": "Finset powersets and natural sums realize the displayed computation. The set of avoiders is finite as a subset of the permutations of the label list, so ncard is a genuine cardinality.",
+      "hypotheses": "A pair contributes only if all inequalities are strict. Each summand of the inner chain total is nonnegative, so a positive count at any edge rules out membership.",
+      "nonvacuity": "At n = 3, all two tails avoid 321 and each associated one-line word avoids the length-three decreasing pattern. The sum at n = 3, k = 3 is two.",
+      "quantifiers": "For each m and k in the branch 3 through 5, the outer powerset covers every position set once. PowersetCard covers every value set of the required size once.",
+      "scope_and_credit": "The finite sum determines the Section 4 count in the intervening range with a construction from subsets and chains. The paper poses the enumeration and the registered target supplies this formula.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At m = 0 the path is empty, the binomial coefficient and denominator both equal one, and the closing edge is the sole edge. The Catalan quotient is integral at every m.",
+      "clause": "catalan-saturation",
+      "conclusion": "Every decreasing one-line subsequence thus has length at most five. The matched pairs correspond to Dyck paths above y = x by recording east-then-north valleys at (p_i,v_i−1), yielding the Catalan number for length m.",
+      "definitions": "After shifting, the root 0 precedes the 321-avoiding tail and lies in the increasing non-excedance subsequence. The two increasing subsequences give four classes of nonclosing successor edges according to their source and target subsequences.",
+      "dependencies": "Dyck paths of semilength m are counted by the central binomial coefficient minus the reflected paths that cross the diagonal. This difference equals the exact natural quotient used in Lean.",
+      "hypotheses": "Within one edge class, sources increase in cycle order, and their successors also occur in increasing cycle order and increase in value. A decreasing chain takes at most one edge from each of the four classes and at most one closing edge.",
+      "nonvacuity": "The increasing tail occurs for each m. Independent finite enumeration at n = 7 gives 131 for k = 5 and 132 for k = 6, so the cutoff detects an actual change.",
+      "quantifiers": "For every positive n and k at least 6, the expression depends only on the tail length m = n−1 and counts every admissible tail.",
+      "scope_and_credit": "The single-pattern Catalan enumeration is classical and credited to Simion and Schmidt, reference [9] on p. 16. The edge argument giving the k≥6 cutoff is evidence for the registered formula.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "43d29e5abb09205c75d4324218c5698ccac9c28a6c226add5846cf0556488b94",
+  "repository": "lean4human/L4H-20261209-054941-1556-ArcherCyclicDecreasing321CycleFormCount",
+  "reviewer_operation": "site-review-cqr0sIn2eARe8huoUBf3KJbBMkO4bJXhjhbY51YeGg0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The first paragraph of Section 4, p. 15, singles out cycle pattern 321 for the Section 2 enumeration. Sections 1 and 2 fix the labels, the classical subsequence convention and the orbit beginning at 1. The audited Lean target retains both avoidance tests and gives a cardinality at every positive pair (n,k). The paired subsets, successor-edge recurrence and Catalan saturation yield the registered formula. Under the paper's separate Section 3 convention, universal rotation avoidance is used for 1432 and for the three 1324 conjectures. The five preprint authors receive credit for the question, and the piecewise evaluation is the registered formulation.",
+  "source_digest": "d83e7edd37dbc4d1f2428b1fef2d5a48b5894e76eda0ae0f44ecd2e20d64dad9",
+  "target_id": "proposition"
+}
